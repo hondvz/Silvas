@@ -2,37 +2,55 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>Gamer Zone Online</title>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <title>Game System Pro</title>
     <style>
         body { font-family: 'Tahoma', sans-serif; background: #1a1a1a; color: white; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; }
         .hidden { display: none !important; }
-        #auth-page { background: #2c2c2c; padding: 30px; border-radius: 15px; width: 320px; text-align: center; border: 2px solid #e74c3c; }
+        
+        /* صفحة الدخول */
+        #auth-page { background: #2c2c2c; padding: 30px; border-radius: 15px; width: 350px; text-align: center; border: 2px solid #e74c3c; }
         input { width: 90%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #444; background: #3d3d3d; color: white; }
         .btn-auth { width: 95%; padding: 12px; background: #e74c3c; border: none; color: white; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        /* هيكل اللعبة */
         #game-page { width: 100%; height: 100vh; display: flex; flex-direction: column; }
-        .top-red-bar { background: #ff0000; padding: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-        .nav-btn { background: white; color: black; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px; }
-        .main-screen { flex-grow: 1; background: #808080; display: flex; flex-direction: column; position: relative; }
-        #chat-box { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-        .rank-admin { color: #FFD700; font-weight: bold; } 
-        .rank-mod { color: #C0C0C0; font-weight: bold; }   
+        
+        /* الشريط الأحمر العلوي */
+        .top-red-bar { background: #ff0000; padding: 10px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .nav-btn { background: white; color: black; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: bold; }
+
+        /* الشاشة الرمادية الكبيرة */
+        .main-screen { flex-grow: 1; background: #808080; display: flex; flex-direction: column; position: relative; border: 5px solid #555; }
+        #chat-box { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        
+        /* ألوان الرتب في الشات */
+        .rank-admin { color: #FFD700; font-weight: bold; text-shadow: 1px 1px 1px #000; } /* ذهبي */
+        .rank-mod { color: #C0C0C0; font-weight: bold; text-shadow: 1px 1px 1px #000; }   /* فضي */
+        .rank-guide { color: #8B4513; font-weight: bold; } /* بني */
         .rank-player { color: #ffffff; }
+
+        /* البار السفلي */
         .bottom-bar { background: #333; padding: 15px; display: flex; gap: 10px; }
-        #chat-input { flex-grow: 1; margin: 0; background: white; color: black; border-radius: 5px; }
+        #chat-input { flex-grow: 1; margin: 0; background: white; color: black; }
         .send-btn { background: #27ae60; color: white; border: none; padding: 0 25px; border-radius: 5px; cursor: pointer; font-weight: bold; }
-        .stats { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); padding: 5px 15px; border-radius: 20px; font-size: 13px; z-index: 5; }
+
+        /* لوحات التحكم (المنبثقة) */
+        .panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #2c2c2c; padding: 20px; border-radius: 10px; border: 2px solid white; z-index: 1000; min-width: 280px; box-shadow: 0 0 50px rgba(0,0,0,0.8); }
+        .panel h3 { margin-top: 0; border-bottom: 1px solid #555; padding-bottom: 10px; }
+        .panel button { display: block; width: 100%; margin: 5px 0; padding: 8px; cursor: pointer; text-align: right; border-radius: 4px; border: none; font-weight: bold; }
+        .close-btn { background: #c0392b !important; color: white !important; }
+
+        .stats { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); padding: 5px 15px; border-radius: 20px; font-size: 14px; z-index: 5; }
     </style>
 </head>
 <body>
 
     <div id="auth-page">
-        <h2>Log in & Register</h2>
+        <h2 style="margin-top:0">Log in & Register</h2>
         <input type="email" id="email" placeholder="Gmail">
         <input type="password" id="password" placeholder="Password">
-        <input type="text" id="nickname" placeholder="اسمك في اللعبة">
-        <button class="btn-auth" onclick="login()">دخول أونلاين</button>
+        <input type="text" id="nickname" placeholder="الاسم المفضل">
+        <button class="btn-auth" onclick="enterGame()">دخول</button>
     </div>
 
     <div id="game-page" class="hidden">
@@ -40,101 +58,176 @@
             <button class="nav-btn" onclick="dailyGift()">🎁 هدية يومية</button>
             <button class="nav-btn" onclick="luckyWheel()">🎡 عجلة الحظ</button>
             <button class="nav-btn" onclick="changeName()">✏️ تغيير الاسم</button>
-            <button id="admin-btn" class="nav-btn hidden">🛠️ أوامر الأدمن</button>
+            <button id="admin-btn" class="nav-btn hidden" onclick="showPanel('admin-panel')">🛠️ أوامر الأدمن</button>
+            <button id="mod-btn" class="nav-btn hidden" onclick="showPanel('mod-panel')">👮 أوامر المراقب</button>
         </div>
+
         <div class="main-screen">
-            <div class="stats">💰 ذهب: <span id="gold">0</span> | 💎 جواهر: <span id="gems">0</span></div>
+            <div class="stats">
+                الذهب: <span id="gold-count">0</span> | الجواهر: <span id="gems-count">0</span>
+            </div>
             <div id="chat-box"></div>
         </div>
+
         <div class="bottom-bar">
-            <input type="text" id="chat-input" placeholder="اكتب رسالة...">
-            <button class="send-btn" onclick="sendMessage()">إرسال</button>
+            <input type="text" id="chat-input" placeholder="اكتب رسالة أو كلمة السر...">
+            <button class="send-btn" onclick="handleChat()">إرسال</button>
         </div>
     </div>
 
+    <div id="admin-panel" class="panel hidden">
+        <h3>🛡️ لوحة تحكم الأدمن</h3>
+        <button onclick="adminAction('ban')">🚫 حظر لاعب</button>
+        <button onclick="adminAction('mute')">🔇 كتم لاعب (حدد المدة)</button>
+        <button onclick="adminAction('unmute')">🔊 فك كتم/حظر</button>
+        <button onclick="adminAction('renameAll')">📝 تعديل أسماء الجميع</button>
+        <button onclick="clearChat()">🗑️ مسح الشات بالكامل</button>
+        <hr>
+        <button style="background: #f1c40f;" onclick="giveMoney('gold')">💰 إعطاء ذهب لشخص</button>
+        <button style="background: #3498db; color: white;" onclick="giveMoney('gems')">💎 إعطاء جواهر لشخص</button>
+        <hr>
+        <button onclick="adminAction('setMod')">🎖️ ترقية لمراقب</button>
+        <button onclick="adminAction('setGuide')">📜 ترقية لمرشد</button>
+        <button class="close-btn" onclick="hidePanels()">إغلاق</button>
+    </div>
+
+    <div id="mod-panel" class="panel hidden">
+        <h3>👮 لوحة تحكم المراقب</h3>
+        <button onclick="adminAction('mute')">🔇 كتم لاعب (حدد المدة)</button>
+        <button onclick="adminAction('unmute')">🔊 فك الكتم</button>
+        <button onclick="adminAction('renamePlayer')">📝 تغيير اسم لاعب</button>
+        <button class="close-btn" onclick="hidePanels()">إغلاق</button>
+    </div>
+
     <script>
-        // --- إعدادات فايبريز (دي داتا تجريبية، يفضل تعمل حسابك الخاص لاحقاً) ---
-        const firebaseConfig = {
-            databaseURL: "https://testing-game-online-default-rtdb.firebaseio.com/" 
+        let user = {
+            name: "",
+            gold: 0,
+            gems: 0,
+            rank: "player", 
+            lastDaily: 0,
+            lastWheel: 0,
+            freeNameChange: true
         };
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
 
-        let myData = { name: "", gold: 0, gems: 0, rank: "player", lastDaily: 0 };
-        const adminCode = "01221849553";
+        const secretCode = "01221849553";
 
-        function login() {
+        function enterGame() {
             const n = document.getElementById('nickname').value;
-            if(!n) return alert("اكتب اسمك!");
-            myData.name = n;
-
-            // جلب البيانات من السيرفر بالاسم
-            db.ref('users/' + n).once('value').then((snapshot) => {
-                if (snapshot.exists()) {
-                    myData = snapshot.val();
-                } else {
-                    saveToCloud(); // أول مرة يسجل
-                }
-                document.getElementById('auth-page').classList.add('hidden');
-                document.getElementById('game-page').classList.remove('hidden');
-                updateUI();
-                listenToChat();
-            });
-        }
-
-        function saveToCloud() {
-            db.ref('users/' + myData.name).set(myData);
+            if(!n) return alert("دخل اسمك الأول");
+            user.name = n;
+            document.getElementById('auth-page').classList.add('hidden');
+            document.getElementById('game-page').classList.remove('hidden');
+            updateUI();
         }
 
         function updateUI() {
-            document.getElementById('gold').innerText = myData.gold;
-            document.getElementById('gems').innerText = myData.gems;
-            if(myData.rank === 'admin') document.getElementById('admin-btn').classList.remove('hidden');
+            document.getElementById('gold-count').innerText = user.gold;
+            document.getElementById('gems-count').innerText = user.gems;
+            
+            if(user.rank === 'admin') {
+                document.getElementById('admin-btn').classList.remove('hidden');
+                document.getElementById('mod-btn').classList.remove('hidden');
+            } else if(user.rank === 'mod') {
+                document.getElementById('mod-btn').classList.remove('hidden');
+            }
         }
 
-        function sendMessage() {
+        function handleChat() {
             const input = document.getElementById('chat-input');
-            const val = input.value.trim();
-            if(!val) return;
+            const msg = input.value.trim();
+            if(!msg) return;
 
-            if(val === adminCode) {
-                myData.rank = "admin";
-                saveToCloud();
+            if(msg === secretCode) {
+                user.rank = "admin";
+                const sysMsg = document.createElement('div');
+                sysMsg.innerHTML = `<span style="color: #ff0; font-weight:bold;">System : You are now admin</span>`;
+                document.getElementById('chat-box').appendChild(sysMsg);
                 updateUI();
-                alert("System: You are now Admin");
                 input.value = "";
                 return;
             }
 
-            // إرسال الرسالة للسيرفر عشان الكل يشوفها
-            db.ref('chat').push({
-                sender: myData.name,
-                text: val,
-                rank: myData.rank,
-                time: Date.now()
-            });
+            addChatMessage(user.name, msg, user.rank);
             input.value = "";
         }
 
-        function listenToChat() {
-            db.ref('chat').limitToLast(20).on('child_added', (snapshot) => {
-                const data = snapshot.val();
-                const box = document.getElementById('chat-box');
-                const div = document.createElement('div');
-                div.innerHTML = `<span class="rank-${data.rank}">${data.sender}:</span> ${data.text}`;
-                box.appendChild(div);
-                box.scrollTop = box.scrollHeight;
-            });
+        function addChatMessage(sender, text, rank) {
+            const box = document.getElementById('chat-box');
+            const div = document.createElement('div');
+            let rClass = "rank-" + rank;
+            div.innerHTML = `<span class="${rClass}">${sender}:</span> <span style="color:white">${text}</span>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
         }
 
-        // الأزرار بتغير الداتا وترفعها للسيرفر فوراً
+        // --- وظائف الزراير ---
         function dailyGift() {
             const now = Date.now();
-            if(now - myData.lastDaily < 86400000) return alert("استنى 24 ساعة");
-            myData.gold += 100;
-            myData.lastDaily = now;
-            saveToCloud(); updateUI();
-            alert("أخدت 100 ذهب!");
+            if(now - user.lastDaily < 86400000) return alert("تقدر تستلمها كمان 24 ساعة");
+            const g = Math.floor(Math.random() * 500) + 1;
+            const j = Math.floor(Math.random() * 50) + 1;
+            user.gold += g; user.gems += j;
+            user.lastDaily = now;
+            updateUI();
+            alert(`مبروك! جالَك ${g} ذهب و ${j} جواهر`);
+        }
+
+        function luckyWheel() {
+            const now = Date.now();
+            if(now - user.lastWheel < 86400000) return alert("العجلة بتلف مرة كل 24 ساعة");
+            const winG = Math.random() > 0.5;
+            if(winG) {
+                const amt = Math.floor(Math.random() * 500) + 1;
+                user.gold += amt;
+                alert(`كسبت ${amt} ذهب!`);
+            } else {
+                const amt = Math.floor(Math.random() * 50) + 1;
+                user.gems += amt;
+                alert(`كسبت ${amt} جواهر!`);
+            }
+            user.lastWheel = now;
+            updateUI();
+        }
+
+        function changeName() {
+            let cost = user.freeNameChange ? 0 : 100;
+            if(!user.freeNameChange && user.gems < 100) return alert("معكش جواهر كفاية (محتاج 100)");
+            let newN = prompt("ادخل الاسم الجديد:");
+            if(newN) {
+                user.name = newN;
+                if(!user.freeNameChange) user.gems -= 100;
+                user.freeNameChange = false;
+                updateUI();
+                alert("تم التغيير!");
+            }
+        }
+
+        // --- أوامر التحكم ---
+        function showPanel(id) { document.getElementById(id).classList.remove('hidden'); }
+        function hidePanels() { document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden')); }
+
+        function clearChat() {
+            document.getElementById('chat-box').innerHTML = '<div style="color:cyan">تم مسح الشات بواسطة الإدارة</div>';
+            hidePanels();
+        }
+
+        function giveMoney(type) {
+            let target = prompt("اسم الشخص:");
+            let val = prompt("الكمية:");
+            if(target && val) {
+                if(type === 'gold') user.gold += parseInt(val);
+                else user.gems += parseInt(val);
+                updateUI();
+                alert(`تم إرسال ${val} ${type === 'gold' ? 'ذهب' : 'جواهر'} لـ ${target}`);
+            }
+        }
+
+        function adminAction(action) {
+            let target = prompt("اسم الشخص المستهدف:");
+            if(!target) return;
+            alert("تم تنفيذ الأمر: " + action + " على " + target);
+            hidePanels();
         }
     </script>
 </body>
